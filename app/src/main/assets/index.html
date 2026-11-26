@@ -334,6 +334,55 @@ input,select{font-size:13px}
   .genre .g-orn{margin-bottom:1px;font-size:10px}
   .genre small{margin-top:1px;font-size:8.5px}
 }
+
+/* ---------- v8 polish: refined classic gold, consistent & bug-free ---------- */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.track,.card-item,.genre,.chip,.btn,.subtab,.nav-item{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}
+@media(hover:hover) and (pointer:fine){
+  .track:hover{background:var(--card2);border-color:var(--line-gold)}
+  .card-item:hover{border-color:var(--line-gold);background:var(--card2)}
+  .genre:hover{border-color:var(--gold)}
+  .chip:hover,.btn:hover{border-color:var(--gold)}
+}
+.track.playing{background:linear-gradient(180deg,rgba(212,175,55,.10),rgba(212,175,55,.03))}
+.card-item img,.track img{border-radius:10px}
+.searchbox input:focus,.row input:focus,.row select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.15);outline:none}
+.player{box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+.bottomnav{box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+.np{animation:npIn .22s ease}
+@keyframes npIn{from{opacity:0}to{opacity:1}}
+.toast{animation:toastIn .2s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(50%) translateY(6px)}to{opacity:1;transform:translateX(50%) translateY(0)}}
+@media(prefers-reduced-motion:reduce){.np,.toast{animation:none}.track,.card-item,.genre,.chip,.btn,.subtab,.nav-item{transition:none}}
+
+/* Seek & volume sliders: bigger, consistent gold thumb */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;min-width:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--line-gold)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:var(--gold-2);border:2px solid var(--gold-deep);margin-top:-5.5px;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var(--line-gold)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--gold-2);border:2px solid var(--gold-deep);cursor:pointer}
+.eq-col input[type=range]{-webkit-appearance:auto;appearance:auto;height:130px;accent-color:var(--gold)}
+
+/* Loading skeletons (home / search / genres) */
+.skel-row{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin-bottom:8px}
+.skel-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px}
+.skel{background:linear-gradient(100deg,var(--card2) 40%,#2a2312 50%,var(--card2) 60%);background-size:200% 100%;animation:skelShine 1.3s infinite;border-radius:8px}
+@keyframes skelShine{from{background-position:120% 0}to{background-position:-80% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.skel-art{width:44px;height:44px;flex:0 0 auto;border-radius:10px}
+.skel-cover{width:100%;aspect-ratio:1;border-radius:11px}
+.skel-lines{flex:1;display:flex;flex-direction:column;gap:7px}
+.skel-line{height:11px}
+.skel-line.w70{width:70%}.skel-line.w45{width:45%}
+
+/* Floating popup visible → reserve scroll room so it never traps list content */
+body.float-on{padding-bottom:calc(var(--player-h) + var(--nav-h) + 252px)}
+body.float-mini{padding-bottom:calc(var(--player-h) + var(--nav-h) + 92px)}
+@media(min-width:900px){
+  body.float-on{padding-bottom:calc(var(--player-h) + 252px)}
+  body.float-mini{padding-bottom:calc(var(--player-h) + 92px)}
+}
+.drawer nav{scrollbar-width:thin;scrollbar-color:var(--line-gold) transparent}
 </style>
 </head>
 <body>
@@ -634,7 +683,7 @@ input,select{font-size:13px}
     </div>
     <div class="p-row">
       <img id="pArt" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52'%3E%3Crect width='52' height='52' fill='%231e1a10'/%3E%3Ccircle cx='26' cy='26' r='15' fill='none' stroke='%23d4af37' stroke-width='1.5'/%3E%3Ccircle cx='26' cy='26' r='3' fill='%23d4af37'/%3E%3C/svg%3E">
-      <button class="p-info" onclick="openNP()"><b id="pTitle">آهنگی انتخاب نشده</b><span id="pArtist">از خانه، جستجو یا گوشی‌ات یک آهنگ پخش کن</span></button>
+      <button class="p-info" onclick="openNP()"><b id="pTitle">آهنگی انتخاب نشده</b><span id="pArtist">از خانه یا جستجو آهنگی پخش کن</span></button>
       <div class="p-controls">
         <button class="p-btn hide-sm" id="shuffleBtn" onclick="toggleShuffle()" title="پخش تصادفی" aria-label="پخش تصادفی"><svg><use href="#i-shuffle"/></svg></button>
         <button class="p-btn" onclick="prevTrack()" title="قبلی" aria-label="آهنگ قبلی"><svg><use href="#i-prev"/></svg></button>
@@ -835,11 +884,12 @@ function loadGenre(i){
   document.getElementById('searchInput').value = g.fa;
   if(!g.dz){ runSearch(g.q, g.fa); return; }
   var box = document.getElementById('searchResults');
-  box.innerHTML = '<div class="empty">در حال بارگذاری آهنگ‌های این سبک…</div>';
+  box.innerHTML = skeletonRows(6);
   fetchDeezerChart(g.dz, 30).then(function(list){
     register(list);
     queue = list.map(function(t){return t.id;});
-    box.innerHTML = list.map(function(t){return trackRow(t);}).join('');
+    setListCtx('search', queue);
+    box.innerHTML = list.map(function(t){return trackRow(t, {ctx:'search'});}).join('');
     recentSearches = [g.fa].concat(recentSearches.filter(function(x){return x!==g.fa;})).slice(0,6);
     renderRecentSearches();
     updateQueueBadge();
@@ -847,6 +897,8 @@ function loadGenre(i){
 }
 
 function loadHome(){
+  document.getElementById('trending').innerHTML = skeletonRows(6);
+  document.getElementById('suggestGrid').innerHTML = skeletonCards(4);
   /* Trends: Deezer world chart first (real chart; served inside the app
      through the native proxy). If it cannot be reached, fall back to the
      iTunes Search API, which is CORS-open — the old "internet error" came
@@ -858,7 +910,7 @@ function loadHome(){
   }).then(function(list){
     if(!list || !list.length) throw new Error('trends-empty');
     register(list);
-    renderTrackList(document.getElementById('trending'), list);
+    renderTrackList(document.getElementById('trending'), list, 'trending');
     if(!queue.length) queue = list.map(function(t){return t.id;});
     updateQueueBadge();
   }).catch(function(){
@@ -875,43 +927,63 @@ function loadHome(){
 var suggestIds = [];
 
 /* ---------- Rendering ---------- */
+/* Every rendered list registers its ordered ids under a context name.
+   Tapping a row adopts that list as the play queue, so a tap always
+   plays exactly that track and next/previous stay inside the list the
+   user actually tapped from — never a stale queue from another page. */
+var listCtx = {};
+function setListCtx(name, ids){ if(name) listCtx[name] = (ids||[]).slice(); }
 function trackRow(t, opts){
   opts = opts || {};
   var fav = favorites[t.id];
   var playing = currentId===t.id;
-  var html = '<div class="track'+(playing?' playing':'')+'" data-tid="'+t.id+'" role="button" tabindex="0" aria-label="پخش '+esc(t.title)+'" onclick="handleRowPlay(event,\''+t.id+'\')">'
+  var ctx = opts.ctx || '';
+  var html = '<div class="track'+(playing?' playing':'')+'" data-tid="'+t.id+'" role="button" tabindex="0" aria-label="پخش '+esc(t.title)+'" onclick="handleRowPlay(event,\''+t.id+'\',\''+ctx+'\')">'
     + (t.art ? '<img alt="" src="'+esc(t.art)+'">' : '<div class="ph">'+icon('i-note')+'</div>')
     + '<div class="track-info"><b>'+esc(t.title)+'</b><span>'+esc(t.artist)+(t.album?' • '+esc(t.album):'')+(t.local?' • فایل گوشی • کامل':' • پیش‌نمایش آنلاین')+'</span><span class="eq">♪ در حال پخش</span></div>'
     + '<button class="icon-btn'+(fav?' fav':'')+'" onclick="event.stopPropagation();toggleFav(\''+t.id+'\')" aria-label="علاقه‌مندی">'+icon('i-heart')+'</button>'
     + '<button class="icon-btn add" onclick="event.stopPropagation();openAddToPlaylist(\''+t.id+'\')" aria-label="افزودن به پلی‌لیست">'+icon('i-plus')+'</button>';
   if(opts.queue) html += '<button class="icon-btn" onclick="event.stopPropagation();removeFromQueue(\''+t.id+'\')" aria-label="حذف از صف">'+icon('i-x')+'</button>';
-  html += '<button class="play-mini" onclick="event.stopPropagation();handleRowPlay(event,\''+t.id+'\')" aria-label="پخش">'+icon(playing && !audio.paused ? 'i-pause' : 'i-play')+'</button></div>';
+  html += '<button class="play-mini" onclick="event.stopPropagation();handleRowPlay(event,\''+t.id+'\',\''+ctx+'\')" aria-label="پخش">'+icon(playing && !audio.paused ? 'i-pause' : 'i-play')+'</button></div>';
   return html;
 }
-function handleRowPlay(ev, id){
+function handleRowPlay(ev, id, ctx){
   if(ev) ev.stopPropagation();
   if(currentId===id){ togglePlay(); return; }
+  if(ctx && listCtx[ctx] && listCtx[ctx].indexOf(id)>-1) queue = listCtx[ctx].slice();
   playTrack(id);
+}
+function skeletonRows(n){
+  var h='';
+  for(var i=0;i<(n||5);i++) h += '<div class="skel-row"><div class="skel skel-art"></div><div class="skel-lines"><div class="skel skel-line w70"></div><div class="skel skel-line w45"></div></div></div>';
+  return h;
+}
+function skeletonCards(n){
+  var h='';
+  for(var i=0;i<(n||4);i++) h += '<div class="skel-card"><div class="skel skel-cover"></div><div class="skel skel-line w70" style="margin-top:9px"></div><div class="skel skel-line w45" style="margin-top:6px"></div></div>';
+  return h;
 }
 function handleSuggestPlay(ev, id){
   if(ev) ev.stopPropagation();
   if(currentId===id){ togglePlay(); return; }
   playFromList(id, 'suggest');
 }
-function renderTrackList(el, list){
+function renderTrackList(el, list, ctx){
   if(!el) return;
-  el.innerHTML = list.length ? list.map(function(t){return trackRow(t);}).join('') : '<div class="empty">چیزی اینجا نیست.</div>';
+  if(ctx) setListCtx(ctx, list.map(function(t){return t.id;}));
+  el.innerHTML = list.length ? list.map(function(t){return trackRow(t, {ctx:ctx||''});}).join('') : '<div class="empty">چیزی اینجا نیست.</div>';
 }
 function refreshLists(){
-  renderTrackList(document.getElementById('favList'), Object.keys(favorites).map(function(id){return allTracks[id];}).filter(Boolean));
+  renderTrackList(document.getElementById('favList'), Object.keys(favorites).map(function(id){return allTracks[id];}).filter(Boolean), 'favorites');
   var hist = historyIds.map(function(id){return allTracks[id];}).filter(Boolean).slice(0,20);
-  renderTrackList(document.getElementById('historyList'), hist);
+  renderTrackList(document.getElementById('historyList'), hist, 'history');
   var hw = document.getElementById('homeRecentWrap');
-  if(hist.length){ hw.style.display='block'; renderTrackList(document.getElementById('homeRecent'), hist.slice(0,5)); } else hw.style.display='none';
+  if(hist.length){ hw.style.display='block'; renderTrackList(document.getElementById('homeRecent'), hist.slice(0,5), 'homeRecent'); } else hw.style.display='none';
   var pl = document.getElementById('plList');
   pl.innerHTML = playlists.length ? playlists.map(function(p,i){
+    setListCtx('pl-'+i, p.ids);
     return '<div class="pl-item"><span><b style="color:var(--gold-2)">'+esc(p.name)+'</b> <span style="color:var(--muted);font-size:12.5px">('+faNum(p.ids.length)+' آهنگ)</span></span><span class="row" style="gap:6px"><button class="btn btn-sm" onclick="playPlaylist('+i+')">پخش</button><button class="btn btn-sm" onclick="deletePlaylist('+i+')">حذف</button></span></div>'
-      + (p.ids.length ? '<div style="padding:6px 0 10px">'+p.ids.map(function(id){return allTracks[id]?trackRow(allTracks[id]):'';}).join('')+'</div>' : '');
+      + (p.ids.length ? '<div style="padding:6px 0 10px">'+p.ids.map(function(id){return allTracks[id]?trackRow(allTracks[id], {ctx:'pl-'+i}):'';}).join('')+'</div>' : '');
   }).join('') : '<p style="color:var(--muted);margin:6px 0">هنوز پلی‌لیستی نساخته‌ای.</p>';
   updateQueueBadge();
 }
@@ -923,7 +995,8 @@ function updateQueueBadge(){
 }
 function renderQueue(){
   var el = document.getElementById('queueList');
-  el.innerHTML = queue.length ? queue.map(function(id){ return allTracks[id] ? trackRow(allTracks[id], {queue:true}) : ''; }).join('') : '<div class="empty">صف پخش خالی است. از خانه یا جستجو آهنگی پخش کن تا اینجا بیاید.</div>';
+  setListCtx('queue', queue);
+  el.innerHTML = queue.length ? queue.map(function(id){ return allTracks[id] ? trackRow(allTracks[id], {queue:true, ctx:'queue'}) : ''; }).join('') : '<div class="empty">صف پخش خالی است. از خانه یا جستجو آهنگی پخش کن تا اینجا بیاید.</div>';
   updateQueueBadge();
 }
 function removeFromQueue(id){
@@ -938,6 +1011,7 @@ function clearQueue(){
 
 /* ---------- Search ---------- */
 function quickSearch(q){ document.getElementById('searchInput').value=q; runSearch(q, q); }
+function quickSearchIdx(i){ var s = recentSearches[i]; if(s) quickSearch(s); }
 function doSearch(){
   var q = document.getElementById('searchInput').value.trim();
   if(!q){ toast('اول اسم خواننده یا آهنگ را بنویس'); return; }
@@ -945,20 +1019,20 @@ function doSearch(){
 }
 function runSearch(q, label){
   var box = document.getElementById('searchResults');
-  box.innerHTML = '<div class="empty">در حال جستجو…</div>';
+  box.innerHTML = skeletonRows(6);
   fetchSearch(q, 30).then(function(list){
     register(list);
-    if(list.length){ queue = list.map(function(t){return t.id;}); }
-    box.innerHTML = list.length ? list.map(function(t){return trackRow(t);}).join('') : '<div class="empty">نتیجه‌ای پیدا نشد. املای دیگری امتحان کن؛ برای خواننده‌های ایرانی اسم لاتین معمولاً بهتر جواب می‌دهد.</div>';
+    if(list.length){ queue = list.map(function(t){return t.id;}); setListCtx('search', queue); }
+    box.innerHTML = list.length ? list.map(function(t){return trackRow(t, {ctx:'search'});}).join('') : '<div class="empty">نتیجه‌ای پیدا نشد. املای دیگری امتحان کن؛ برای خواننده‌های ایرانی اسم لاتین معمولاً بهتر جواب می‌دهد.</div>';
     if(label){ recentSearches = [label].concat(recentSearches.filter(function(x){return x!==label;})).slice(0,6); renderRecentSearches(); }
     updateQueueBadge();
-  }).catch(function(){ box.innerHTML = '<div class="empty">جستجو انجام نشد؛ اینترنت را بررسی کن و دوباره تلاش کن.</div>'; });
+  }).catch(function(){ box.innerHTML = '<div class="empty">جستجو انجام نشد؛ اینترنت را بررسی کن و دوباره تلاش کن.<br><button class="btn btn-gold" style="margin-top:10px" onclick="doSearch()">تلاش دوباره</button></div>'; });
 }
 function renderRecentSearches(){
   var w = document.getElementById('recentSearchWrap');
   if(!recentSearches.length){ w.style.display='none'; return; }
   w.style.display='block';
-  document.getElementById('recentSearches').innerHTML = recentSearches.map(function(s){ return '<button class="chip" onclick="quickSearch(\''+esc(s)+'\')">'+esc(s)+'</button>'; }).join('');
+  document.getElementById('recentSearches').innerHTML = recentSearches.map(function(s, i){ return '<button class="chip" onclick="quickSearchIdx('+i+')">'+esc(s)+'</button>'; }).join('');
 }
 document.getElementById('searchInput').addEventListener('keydown', function(e){ if(e.key==='Enter') doSearch(); });
 
@@ -1060,7 +1134,8 @@ function renderLocal(){
   if(sort==='name') list.sort(function(a,b){ return a.title.localeCompare(b.title); });
   var el = document.getElementById('localList');
   var emptyMsg = q ? 'آهنگی با این اسم بین فایل‌های گوشی پیدا نشد.' : (hasAndroidLibrary() ? (nativeScanDone ? 'آهنگی روی گوشی پیدا نشد.' : 'برای نمایش آهنگ‌ها، اجازه‌ی دسترسی را بده تا اسکن خودکار انجام شود.') : 'هنوز فایلی انتخاب نکرده‌ای.');
-  el.innerHTML = list.length ? list.map(function(t){return trackRow(t);}).join('') : '<div class="empty">'+emptyMsg+'</div>';
+  setListCtx('local', list.map(function(t){return t.id;}));
+  el.innerHTML = list.length ? list.map(function(t){return trackRow(t, {ctx:'local'});}).join('') : '<div class="empty">'+emptyMsg+'</div>';
 }
 
 /* ---------- Audio engine + Equalizer (Web Audio) ---------- */
@@ -1088,14 +1163,17 @@ function initEQ(){
 }
 function renderEQ(){
   document.getElementById('eqSliders').innerHTML = EQ_FREQS.map(function(f,i){
-    return '<div class="eq-col"><b dir="ltr">'+(eqGains[i]>0?'+':'')+faNum(eqGains[i])+'</b><input type="range" min="-12" max="12" step="1" value="'+eqGains[i]+'" oninput="setBand('+i+',this.value)" aria-label="باند '+EQ_LABELS[i]+'"><span>'+EQ_LABELS[i]+' Hz</span></div>';
+    return '<div class="eq-col"><b dir="ltr" id="eqVal'+i+'">'+(eqGains[i]>0?'+':'')+faNum(eqGains[i])+'</b><input type="range" min="-12" max="12" step="1" value="'+eqGains[i]+'" oninput="setBand('+i+',this.value)" aria-label="باند '+EQ_LABELS[i]+'"><span>'+EQ_LABELS[i]+' Hz</span></div>';
   }).join('');
 }
 function setBand(i, v){
   eqGains[i] = Number(v);
   if(eqFilters[i]) eqFilters[i].gain.value = eqGains[i];
   document.querySelectorAll('#eqPresets .chip').forEach(function(c){ c.classList.remove('on'); });
-  renderEQ();
+  /* Update only this band's value label — rebuilding the sliders here
+     would destroy the very slider being dragged and break the drag. */
+  var lbl = document.getElementById('eqVal'+i);
+  if(lbl) lbl.textContent = (eqGains[i]>0?'+':'')+faNum(eqGains[i]);
 }
 var PRESETS = { flat:[0,0,0,0,0], bass:[7,5,2,0,1], vocal:[-2,1,5,5,2], treble:[-2,0,2,6,8], classic:[3,2,0,2,4], pop:[4,2,0,3,5] };
 function setPreset(name){
@@ -1109,6 +1187,10 @@ function setVolume(v){ volume = Number(v); audio.volume = volume; document.query
 
 /* ---------- Player ---------- */
 var ART_FALLBACK = document.getElementById('pArt').src;
+/* Bookkeeping for the current play request: which track was asked for,
+   and whether its one same-track retry has already been used. */
+var playSeq = 0;
+var lastPlay = { id:null, seq:0, retried:false };
 function playFromList(id, which){
   var ids = which==='suggest' ? suggestIds : queue;
   if(ids && ids.length) queue = ids.slice();
@@ -1134,14 +1216,19 @@ function playTrack(id){
   if(queue.indexOf(id)===-1) queue.unshift(id);
   currentId = id;
   mediaStopped = false;
-  try{ delete failedTrackIds[id]; }catch(e){}
+  lastPlay = { id:id, seq:++playSeq, retried:false };
+  try{ audio.dataset.reqId = id; }catch(e){}
   audio.src = trackUrl;
   audio.playbackRate = Number(document.getElementById('speedSel').value||1);
   var playPromise = audio.play();
   if(playPromise && playPromise.catch) playPromise.catch(function(err){
-    /* Ignore AbortError caused by a newer track starting immediately. */
+    /* AbortError: a newer tap already replaced this track — ignore it.
+       Load failures are owned by the audio error handler below (which
+       retries this same track once), so never double-report them here. */
     if(err && err.name==='AbortError') return;
-    toast('پخش «'+t.title+'» شروع نشد'+(t.local?' — فایل روی گوشی خوانده نشد':'')+'؛ دوباره روی آهنگ بزن');
+    if(audio.error) return;
+    if(lastPlay.id!==id) return;
+    toast('پخش «'+t.title+'» شروع نشد؛ دوباره روی همین آهنگ بزن');
   });
   document.getElementById('pTitle').textContent = t.title;
   document.getElementById('pArtist').textContent = t.artist + (t.local ? ' • کامل' : ' • پیش‌نمایش ۳۰ ثانیه‌ای');
@@ -1177,8 +1264,12 @@ function togglePlay(){
 }
 function step(dir){
   if(!queue.length) return;
-  if(shuffle && queue.length>1){ playTrack(queue[Math.floor(Math.random()*queue.length)]); return; }
+  if(shuffle && queue.length>1){
+    var others = queue.filter(function(x){ return x!==currentId; });
+    if(others.length){ playTrack(others[Math.floor(Math.random()*others.length)]); return; }
+  }
   var idx = queue.indexOf(currentId);
+  if(idx===-1){ playTrack(queue[dir>0 ? 0 : queue.length-1]); return; }
   idx = (idx + dir + queue.length) % queue.length;
   playTrack(queue[idx]);
 }
@@ -1264,11 +1355,18 @@ function showFloatingPlayer(){
 function updateFloatingPlayer(){
   var wrap = document.getElementById('floatPlayer'); if(!wrap) return;
   var t = currentId ? allTracks[currentId] : null;
-  if(!floatEnabled || !t){ wrap.hidden = true; return; }
+  if(!floatEnabled || !t){
+    wrap.hidden = true;
+    document.body.classList.remove('float-on'); document.body.classList.remove('float-mini');
+    return;
+  }
   wrap.hidden = false;
   var card = document.getElementById('fpCard'), bubble = document.getElementById('fpBubble');
   if(card) card.hidden = floatMinimized;
   if(bubble) bubble.hidden = !floatMinimized;
+  /* Reserve scroll room so the popup never traps the end of a list. */
+  document.body.classList.toggle('float-on', !floatMinimized);
+  document.body.classList.toggle('float-mini', floatMinimized);
   document.getElementById('fpTitle').textContent = t.title;
   document.getElementById('fpArtist').textContent = t.artist + (t.local ? ' • فایل گوشی • کامل' : ' • پیش‌نمایش آنلاین');
   var art = document.getElementById('fpArt'); if(art) art.src = t.art || ART_FALLBACK;
@@ -1323,38 +1421,77 @@ function syncPlayIcons(){
   }
   updateFloatingPlayer();
 }
-/* Playback error handling: a failed local track must never fail silently —
-   show a clear message and skip gracefully to the next track. */
-var failedTrackIds = {};
-var errorSkipTimer = null;
-audio.addEventListener('error', function(){
-  if(!currentId || !audio.src) return;
-  var t = allTracks[currentId];
-  var title = t ? t.title : 'آهنگ';
+/* Playback error handling — the exact-track guarantee:
+   A tap must play EXACTLY the tapped track or fail visibly on that same
+   track. An error NEVER advances to a different song (auto-advance only
+   happens on a natural 'ended'). On the first error we retry the SAME
+   track once with a plain load (crossOrigin removed); only if that also
+   fails do we show an error, staying on the tapped track. */
+var lastErrorToastAt = 0;
+function showTrackError(t){
+  syncPlayIcons();
   var now = Date.now();
-  if(failedTrackIds[currentId] && now - failedTrackIds[currentId] < 3000) return;
-  failedTrackIds[currentId] = now;
-  toast('پخش «'+title+'» انجام نشد'+(t && t.local ? ' — فایل روی گوشی خوانده نشد' : ' — خطا در بارگذاری فایل صوتی'));
-  clearTimeout(errorSkipTimer);
-  errorSkipTimer = setTimeout(function(){
-    if(!queue || queue.length<=1) return;
-    var allFailed = queue.every(function(qid){ return failedTrackIds[qid] && (Date.now()-failedTrackIds[qid] < 15000); });
-    if(allFailed){ toast('هیچ‌کدام از آهنگ‌های صف پخش نشدند؛ دسترسی فایل‌های گوشی را بررسی کن'); return; }
-    toast('رفتن به آهنگ بعدی…');
-    nextTrack();
-  }, 800);
-});
+  if(now - lastErrorToastAt < 1500) return;
+  lastErrorToastAt = now;
+  toast('پخش «'+t.title+'» انجام نشد'+(t.local ? ' — فایل روی گوشی خوانده نشد' : ' — خطا در بارگذاری؛ اینترنت را بررسی کن و دوباره روی همین آهنگ بزن'));
+}
+function handleTrackError(){
+  if(mediaStopped || !currentId || !audio.src) return;
+  var t = allTracks[currentId];
+  if(!t || !t.url) return;
+  /* Stale error from a superseded request: the element's assigned src no
+     longer corresponds to the current track, so this error is not about
+     the song on screen — ignore it instead of acting on the wrong track. */
+  try{
+    var expected = new URL(t.url, window.location.href).href;
+    if(audio.src !== expected) return;
+  }catch(e){}
+  if(lastPlay.id===currentId && !lastPlay.retried){
+    lastPlay.retried = true;
+    try{ audio.removeAttribute('crossorigin'); audio.crossOrigin = null; }catch(e){}
+    audio.src = t.url;
+    try{ audio.load(); }catch(e){}
+    var p = audio.play();
+    if(p && p.catch) p.catch(function(err){
+      if(err && err.name==='AbortError') return;
+      if(lastPlay.id===currentId) showTrackError(t);
+    });
+    return;
+  }
+  showTrackError(t);
+}
+audio.addEventListener('error', handleTrackError);
 audio.addEventListener('play', syncPlayIcons);
 audio.addEventListener('pause', syncPlayIcons);
+/* While the user drags any seek slider, timeupdate must not fight the
+   drag by snapping the thumb back — only the time labels keep updating. */
+var seeking = false;
+['seek','npSeek','fpSeek'].forEach(function(id){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('pointerdown', function(){ seeking = true; });
+  el.addEventListener('pointerup', function(){ seeking = false; });
+  el.addEventListener('pointercancel', function(){ seeking = false; });
+  el.addEventListener('change', function(){ seeking = false; });
+});
+audio.addEventListener('loadedmetadata', function(){
+  if(isFinite(audio.duration)){
+    document.getElementById('durTime').textContent = fmt(audio.duration);
+    document.getElementById('npDur').textContent = fmt(audio.duration);
+    var fd = document.getElementById('fpDur'); if(fd) fd.textContent = fmt(audio.duration);
+  }
+});
 audio.addEventListener('timeupdate', function(){
   var pct = audio.duration ? (audio.currentTime/audio.duration)*100 : 0;
-  document.getElementById('seek').value = pct;
-  document.getElementById('npSeek').value = pct;
+  if(!seeking){
+    document.getElementById('seek').value = pct;
+    document.getElementById('npSeek').value = pct;
+    var fpSeek0 = document.getElementById('fpSeek'); if(fpSeek0) fpSeek0.value = pct;
+  }
   document.getElementById('curTime').textContent = fmt(audio.currentTime);
   document.getElementById('durTime').textContent = fmt(audio.duration);
   document.getElementById('npCur').textContent = fmt(audio.currentTime);
   document.getElementById('npDur').textContent = fmt(audio.duration);
-  var fpSeek = document.getElementById('fpSeek'); if(fpSeek) fpSeek.value = pct;
   var fpCur = document.getElementById('fpCur'); if(fpCur) fpCur.textContent = fmt(audio.currentTime);
   var fpDur = document.getElementById('fpDur'); if(fpDur) fpDur.textContent = fmt(audio.duration);
 });
